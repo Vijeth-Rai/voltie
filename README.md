@@ -117,7 +117,7 @@ open build/DerivedData/Build/Products/Release/Voltie.app --args -previewEvent pl
 ```
 
 - `-previewEvent`: `pluggedIn`, `unplugged`, `lowBattery`, `chargeLimit` (required)
-- `-previewStyle`: `notchPop`, `portRipple`, `orbit`, `sweep`, `halo` (optional; defaults to the event's configured style)
+- `-previewStyle`: `notchPop`, `card`, `numeral`, `orbit`, `cells`, `bolt`, `halo`, `aurora`, `portRipple`, `sweep` (optional; defaults to the event's configured style)
 
 `open` ignores `--args` if Voltie is already running, so quit it first.
 
