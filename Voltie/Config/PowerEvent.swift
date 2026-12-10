@@ -24,6 +24,15 @@ enum PowerEvent: String, Codable, CaseIterable, Identifiable, CodingKeyRepresent
         }
     }
 
+    var detail: String {
+        switch self {
+        case .pluggedIn: "Power adapter connected"
+        case .unplugged: "Now running on battery"
+        case .lowBattery: "Connect to power soon"
+        case .chargeLimit: "Holding at your charge limit"
+        }
+    }
+
     var isCharging: Bool {
         self == .pluggedIn || self == .chargeLimit
     }

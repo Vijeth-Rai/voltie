@@ -19,7 +19,10 @@ extension OverlayStyle {
 }
 
 enum Styles {
-    static let all: [any OverlayStyle] = [NotchPop(), PortRipple(), Orbit(), Sweep(), Halo()]
+    static let all: [any OverlayStyle] = [
+        NotchPop(), Card(), Numeral(), Orbit(), Cells(),
+        Bolt(), Halo(), Aurora(), PortRipple(), Sweep(),
+    ]
 
     static func style(_ id: String) -> any OverlayStyle {
         all.first { $0.id == id } ?? all[0]

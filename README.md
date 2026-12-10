@@ -4,23 +4,28 @@ A native macOS menu bar app that plays a short charging animation when your Mac'
 
 ## Features
 
-- **5 animation styles**
-  - **Notch Pop**: a pill grows out of the notch (or top, center, bottom) with a battery glyph, percentage and label.
+- **10 animation styles**
+  - **Notch Pop**: a pill springs out of the notch with a battery glyph, label and a counting percentage.
+  - **Card**: a notification-style card slides in from a corner with a progress ring, title and status line.
+  - **Numeral**: large, light typography counts up over a soft vignette with a thin progress line.
+  - **Orbit**: comet-tailed particles swirl into a gradient ring that fills to the battery level.
+  - **Cells**: a large battery lights up segment by segment, then a sheen passes over it.
+  - **Bolt**: a lightning bolt traces itself in light, fills to the battery level and sends out a soft shockwave.
+  - **Halo**: a glowing frame traces the screen edge to the battery level and breathes.
+  - **Aurora**: slow-moving colored light along the top or bottom edge with a floating badge.
   - **Port Ripple**: rings ripple out from a screen edge or corner. They travel inward when you unplug.
-  - **Orbit**: particles swirl into a ring that fills to the battery level.
   - **Sweep**: a thin gradient bar along the top or bottom edge fills to the battery level.
-  - **Halo**: a glowing frame traces the screen edge to the battery level and pulses.
 - **Per-style tuning**: duration, speed, intensity, opacity, size and position.
-- **5 themes**: Ocean, Ember, Mint, Graphite, Volt. The theme editor lets you create, duplicate and delete themes, and edit the gradient stops, background, glow color, radius and strength.
-- **5 synthesized sounds**: spark, drift, pulse, glass, hum. You can also import your own audio files. Volume control and mute.
+- **10 themes**: Ocean, Ember, Mint, Graphite, Volt, Dusk, Rose, Glacier, Solar, Neon. The theme editor lets you create, duplicate and delete themes, and edit the gradient stops, background, glow color, radius and strength.
+- **10 synthesized sounds**: bloom, crest, dew, drift, glass, halt, hum, lumen, pulse, spark. You can also import your own audio files. Volume control and mute.
 - **4 events**, each with its own enabled toggle, label, style, theme (or the global theme) and sound:
 
   | Event | Fires when | Default style | Default sound | Default theme |
   | --- | --- | --- | --- | --- |
-  | Plugged In | power source switches to AC | Notch Pop | spark | active theme |
+  | Plugged In | power source switches to AC | Notch Pop | bloom | active theme |
   | Unplugged | power source switches to battery | Notch Pop | drift | active theme |
-  | Low Battery | on battery, level drops to the low threshold (default 20%) | Halo | pulse | Ember |
-  | Charge Limit | on AC, level reaches the limit threshold (default 80%) | Orbit | glass | Mint |
+  | Low Battery | on battery, level drops to the low threshold (default 20%) | Halo | halt | Ember |
+  | Charge Limit | on AC, level reaches the limit threshold (default 80%) | Orbit | crest | Mint |
 
   Charge Limit is only a notification. Voltie does not stop charging. Low Battery and Charge Limit need an internal battery.
 - **Text**: show or hide the percentage and label, and set the font family, weight, size and color.
@@ -130,8 +135,11 @@ protocol OverlayStyle: Sendable {
     var positions: [Position] { get }
     var defaults: StyleConfig { get }
     func render(in root: CALayer, context: StyleContext)
+    func focus(_ settings: StyleConfig, in geometry: ScreenGeometry) -> CGRect?
 }
 ```
+
+`focus` is optional. Return the screen area your animation occupies and the Settings preview zooms in on it.
 
 1. Create `Voltie/Overlay/Styles/Beacon.swift`. The project uses synchronized folders, so Xcode picks the file up without any project edits.
 
@@ -154,13 +162,13 @@ protocol OverlayStyle: Sendable {
            ring.glow(context.theme, intensity: context.intensity)
            group.addSublayer(ring)
 
-           let badge = Layers.badge(context, size: CGFloat(context.text.size) * context.scale, background: true)
-           badge.position = context.settings.position.point(in: context.bounds, inset: 120 * context.scale + context.menuBarHeight)
-           ring.position = badge.position
-           group.addSublayer(badge)
+           let badge = Layers.badge(context, size: context.textSize, window: timeline.intro...(timeline.intro + 0.6))
+           badge.layer.position = context.settings.position.point(in: context.bounds, inset: 120 * context.scale + context.menuBarHeight)
+           ring.position = badge.layer.position
+           group.addSublayer(badge.layer)
 
            ring.run(timeline.keyframes("transform.scale", [(0, 0.2), (timeline.holdEnd, 1.4), (timeline.total, 1.6)], easing: .settle))
-           badge.run(timeline.keyframes("transform.scale", [(0, 0.7), (timeline.intro, 1.0), (timeline.holdEnd, 1.0), (timeline.total, 0.94)], easing: .snappy))
+           Motion.reveal(badge.layer, timeline, at: timeline.intro * 0.4)
        }
    }
    ```
@@ -168,7 +176,10 @@ protocol OverlayStyle: Sendable {
 2. Register it in `Styles.all`:
 
    ```swift
-   static let all: [any OverlayStyle] = [NotchPop(), PortRipple(), Orbit(), Sweep(), Halo(), Beacon()]
+   static let all: [any OverlayStyle] = [
+       NotchPop(), Card(), Numeral(), Orbit(), Cells(),
+       Bolt(), Halo(), Aurora(), PortRipple(), Sweep(), Beacon(),
+   ]
    ```
 
 That's all you need. The style shows up in the menu bar, in the Animations pane and in every event's picker. Its `defaults` are merged into existing settings files. To test it, run `--args -previewEvent pluggedIn -previewStyle beacon`.
@@ -177,32 +188,33 @@ How rendering works:
 
 - `render` runs once per display, inside a transaction with implicit actions turned off. Build the whole layer tree and attach every `CAAnimation` up front. Don't use timers or completion callbacks.
 - Time everything with `context.timeline`, using `intro`, `holdEnd` and `total`. Build animations with `timeline.keyframes(keyPath, [(time, value)], easing:)` or use the ready-made `timeline.fade`. The root layer's `speed` and `opacity` already apply the Speed and Opacity sliders. The panel is destroyed when the timeline ends, so animations that repeat forever are fine.
-- Multiply every size by `context.scale` (the Size slider). The context also gives you `intensity` (0 to 1), `level` (0 to 1), `percent`, `label`, `event`, `theme` and `text`. Respect `text.showPercent` and `text.showLabel`. `Layers.badge` already does this.
+- Multiply every size by `context.scale` (the Size slider). The context also gives you `intensity` (0 to 1), `level` (0 to 1), `percentValue`, `textSize`, `label`, `event`, `theme` and `text`. Respect `text.showPercent` and `text.showLabel`. `Layers.badge` already does this.
 - When placing content near the top, use `context.notch` and `context.menuBarHeight` to keep clear of the notch and menu bar.
 - `positions` lists the positions offered in Settings. If it has only one entry, the picker is hidden.
 - `id` is saved in user settings. Don't change it once the style has shipped.
 - Helpers in `Voltie/Overlay/LayerKit.swift`:
-  - Layers: `Layers.container`, `gradient`, `shape`, `dot`, `text`, `battery`, `badge`
-  - Shapes: `Shapes.ring`, `arc`, `bolt`, `halfFrame`, `point`
+  - Layers: `Layers.container`, `gradient`, `radial`, `shape`, `dot`, `text`, `counter` (a percentage that counts up), `battery`, `badge`, `stack`, `veil`
+  - Motion: `Motion.reveal` (blur, scale and fade in and out), `spring`, `follow` (move along a path), `pulse`
+  - Shapes: `Shapes.ring`, `arc`, `bolt`, `check`, `halfFrame`, `polyline`, `truncated`, `point`
   - `CALayer` extensions: `glow(_:intensity:boost:)`, `run(_:)`, `added(to:)`
-  - Easing curves (in `StyleContext.swift`): `.smooth`, `.snappy`, `.settle`, `.linear`
+  - Easing curves (in `StyleContext.swift`): `.smooth`, `.snappy`, `.settle`, `.accelerate`, `.linear`
 
 ## Adding a theme
 
 Built-in themes are static presets in `Voltie/Config/Theme.swift`. Add one with a fixed UUID that continues the existing sequence, then add it to `presets`:
 
 ```swift
-static let dusk = Theme(
-    id: UUID(uuidString: "0CEA0000-0000-4000-8000-000000000006")!,
-    name: "Dusk",
-    gradient: [RGBA(0x6A00FF), RGBA(0xC04BFF), RGBA(0xFF9DE2)],
-    background: RGBA(0x120A1F, alpha: 0.92),
-    glow: RGBA(0xA24BFF),
+static let lagoon = Theme(
+    id: UUID(uuidString: "0CEA0000-0000-4000-8000-00000000000B")!,
+    name: "Lagoon",
+    gradient: [RGBA(0x00A6A6), RGBA(0x3FD1C9), RGBA(0xB8FFF4)],
+    background: RGBA(0x021010, alpha: 0.96),
+    glow: RGBA(0x2FD3C6),
     glowRadius: 18,
-    glowStrength: 0.8
+    glowStrength: 0.7
 )
 
-static let presets = [ocean, ember, mint, graphite, volt, dusk]
+static let presets = [ocean, ember, mint, graphite, volt, dusk, rose, glacier, solar, neon, lagoon]
 ```
 
 - The UUID has to be fixed. Events and `activeTheme` refer to themes by id, and **Restore Built-in Themes** matches presets by id.

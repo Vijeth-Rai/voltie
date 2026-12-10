@@ -75,5 +75,55 @@ extension Theme {
         glowStrength: 0.8
     )
 
-    static let presets = [ocean, ember, mint, graphite, volt]
+    static let dusk = Theme(
+        id: UUID(uuidString: "0CEA0000-0000-4000-8000-000000000006")!,
+        name: "Dusk",
+        gradient: [RGBA(0x6A3DE8), RGBA(0xE0559B), RGBA(0xFF9F5A)],
+        background: RGBA(0x0B0612, alpha: 0.96),
+        glow: RGBA(0xC04BD8),
+        glowRadius: 22,
+        glowStrength: 0.75
+    )
+
+    static let rose = Theme(
+        id: UUID(uuidString: "0CEA0000-0000-4000-8000-000000000007")!,
+        name: "Rose",
+        gradient: [RGBA(0xFF4F7E), RGBA(0xFF94B2), RGBA(0xFFE1EA)],
+        background: RGBA(0x12060A, alpha: 0.96),
+        glow: RGBA(0xFF6F98),
+        glowRadius: 18,
+        glowStrength: 0.7
+    )
+
+    static let glacier = Theme(
+        id: UUID(uuidString: "0CEA0000-0000-4000-8000-000000000008")!,
+        name: "Glacier",
+        gradient: [RGBA(0x6FC8FF), RGBA(0xC2ECFF), RGBA(0xFFFFFF)],
+        background: RGBA(0x050B10, alpha: 0.96),
+        glow: RGBA(0x9EDCFF),
+        glowRadius: 18,
+        glowStrength: 0.6
+    )
+
+    static let solar = Theme(
+        id: UUID(uuidString: "0CEA0000-0000-4000-8000-000000000009")!,
+        name: "Solar",
+        gradient: [RGBA(0xFF8A00), RGBA(0xFFC300), RGBA(0xFFF1A8)],
+        background: RGBA(0x110A00, alpha: 0.96),
+        glow: RGBA(0xFFB000),
+        glowRadius: 22,
+        glowStrength: 0.75
+    )
+
+    static let neon = Theme(
+        id: UUID(uuidString: "0CEA0000-0000-4000-8000-00000000000A")!,
+        name: "Neon",
+        gradient: [RGBA(0xFF2BD6), RGBA(0x8B5CFF), RGBA(0x00E5FF)],
+        background: RGBA(0x07030F, alpha: 0.96),
+        glow: RGBA(0xB84DFF),
+        glowRadius: 24,
+        glowStrength: 0.8
+    )
+
+    static let presets = [ocean, ember, mint, graphite, volt, dusk, rose, glacier, solar, neon]
 }

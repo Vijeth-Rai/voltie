@@ -51,15 +51,16 @@ enum Motion {
         layer.run(timeline.keyframes("filters.blur.inputRadius", [(0, blur), (start, blur), (shown, 0.0), (exit, 0.0), (gone, blur * 0.7), (timeline.total, blur * 0.7)]))
     }
 
-    static func spring(_ keyPath: String, from: Any, to: Any, _ timeline: Timeline, damping: CGFloat = 19, stiffness: CGFloat = 240) -> CAAnimationGroup {
+    static func spring(_ keyPath: String, from: Any, to: Any, _ timeline: Timeline, delay: Double = 0, damping: CGFloat = 19, stiffness: CGFloat = 240) -> CAAnimationGroup {
         let open = CASpringAnimation(keyPath: keyPath)
         open.fromValue = from
         open.toValue = to
         open.mass = 1
         open.stiffness = stiffness
         open.damping = damping
+        open.beginTime = delay
         open.duration = open.settlingDuration
-        open.fillMode = .forwards
+        open.fillMode = .both
         let close = CABasicAnimation(keyPath: keyPath)
         close.fromValue = to
         close.toValue = from
@@ -155,15 +156,16 @@ enum Layers {
         return layer
     }
 
-    static func attributed(_ string: String, _ config: TextConfig, size: CGFloat, weight: FontWeight? = nil, alpha: Double = 1) -> NSAttributedString {
+    static func attributed(_ string: String, _ config: TextConfig, size: CGFloat, weight: FontWeight? = nil, alpha: Double = 1, kern: CGFloat = 0) -> NSAttributedString {
         NSAttributedString(string: string, attributes: [
             .font: config.font(size: size, weight: weight),
             .foregroundColor: config.color.opacity(alpha).nsColor,
+            .kern: kern,
         ])
     }
 
-    static func text(_ string: String, _ config: TextConfig, size: CGFloat, weight: FontWeight? = nil, alpha: Double = 1) -> CATextLayer {
-        let attributed = attributed(string, config, size: size, weight: weight, alpha: alpha)
+    static func text(_ string: String, _ config: TextConfig, size: CGFloat, weight: FontWeight? = nil, alpha: Double = 1, kern: CGFloat = 0) -> CATextLayer {
+        let attributed = attributed(string, config, size: size, weight: weight, alpha: alpha, kern: kern)
         let measured = attributed.size()
         let layer = CATextLayer()
         layer.string = attributed
@@ -303,6 +305,65 @@ enum Layers {
     }
 }
 
+struct SeededRandom {
+    private var state: UInt64
+
+    init(seed: UInt64) {
+        state = seed &* 0x9E3779B97F4A7C15 | 1
+    }
+
+    mutating func next() -> Double {
+        state = state &* 6364136223846793005 &+ 1442695040888963407
+        return Double(state >> 11) / Double(UInt64(1) << 53)
+    }
+
+    mutating func next(_ range: ClosedRange<Double>) -> Double {
+        range.lowerBound + (range.upperBound - range.lowerBound) * next()
+    }
+}
+
+extension Layers {
+    static func stack(_ context: StyleContext, size: CGFloat, weight: FontWeight? = nil, labelScale: CGFloat = 0.46, window: ClosedRange<Double>) -> CALayer {
+        var items: [CALayer] = []
+        if context.text.showPercent {
+            items.append(counter(context, size: size, weight: weight, window: window))
+        }
+        if context.showsLabel {
+            items.append(text(context.label, context.text, size: size * labelScale, weight: .medium, alpha: 0.7))
+        }
+        let width = items.map(\.bounds.width).max() ?? 0
+        let height = items.map(\.bounds.height).reduce(0, +)
+        let stack = CALayer()
+        stack.bounds = CGRect(x: 0, y: 0, width: width, height: height)
+        var y = height
+        for item in items {
+            item.position = CGPoint(x: width / 2, y: y - item.bounds.height / 2)
+            y -= item.bounds.height
+            stack.addSublayer(item)
+        }
+        return stack
+    }
+
+    static func veil(at point: CGPoint, size: CGSize, strength: Double) -> CAGradientLayer {
+        let veil = CAGradientLayer()
+        veil.type = .radial
+        veil.colors = [RGBA(0x000000, alpha: strength).cgColor, RGBA(0x000000, alpha: strength * 0.55).cgColor, RGBA(0x000000, alpha: 0).cgColor]
+        veil.locations = [0, 0.45, 1]
+        veil.startPoint = CGPoint(x: 0.5, y: 0.5)
+        veil.endPoint = CGPoint(x: 1, y: 1)
+        veil.bounds = CGRect(origin: .zero, size: size)
+        veil.position = point
+        return veil
+    }
+
+    static func softShadow(_ layer: CALayer, radius: CGFloat, opacity: Float = 0.45) {
+        layer.shadowColor = RGBA(0x000000).cgColor
+        layer.shadowOpacity = opacity
+        layer.shadowRadius = radius
+        layer.shadowOffset = .zero
+    }
+}
+
 enum Shapes {
     static func point(_ center: CGPoint, _ radius: CGFloat, _ angle: Double) -> CGPoint {
         CGPoint(x: center.x + radius * CGFloat(cos(angle)), y: center.y + radius * CGFloat(sin(angle)))
@@ -317,6 +378,14 @@ enum Shapes {
             let from = start + step * Double(index)
             path.addArc(center: center, radius: radius, startAngle: from, endAngle: from + step, clockwise: step < 0)
         }
+        return path
+    }
+
+    static func check(in rect: CGRect) -> CGPath {
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: rect.minX + rect.width * 0.12, y: rect.minY + rect.height * 0.52))
+        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.4, y: rect.minY + rect.height * 0.24))
+        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.88, y: rect.minY + rect.height * 0.78))
         return path
     }
 
