@@ -37,6 +37,14 @@ final class StatusMenu: NSObject, NSMenuDelegate {
                 store.config.activeTheme = theme.id
             }
         }))
+        menu.addItem(submenu("Sound Theme", SoundTheme.all.map { theme in
+            MenuAction(theme.name, checked: config.soundTheme == theme) {
+                store.config.applySoundTheme(theme)
+                if let url = store.config.soundURL(theme.sounds[.pluggedIn]) {
+                    app.playSound(url)
+                }
+            }
+        }))
         menu.addItem(MenuAction("Mute Sounds", checked: config.audio.muted) {
             store.config.audio.muted.toggle()
         })

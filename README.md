@@ -26,7 +26,7 @@ Requires macOS 13 or later, on Apple silicon or Intel.
   - **Sweep**: a thin gradient bar along the top or bottom edge fills to the battery level.
 - **Per-style tuning**: duration, speed, intensity, opacity, size and position.
 - **10 themes**: Ocean, Ember, Mint, Graphite, Volt, Dusk, Rose, Glacier, Solar, Neon. The theme editor lets you create, duplicate and delete themes, and edit the gradient stops, background, glow color, radius and strength.
-- **10 synthesized sounds**: bloom, crest, dew, drift, glass, halt, hum, lumen, pulse, spark. You can also import your own audio files. Volume control and mute.
+- **7 sound themes**: Classic, Crystal, Pebble, Pulse, Bubble, Mist and Velvet. Picking a theme sets the plug in, unplug, low battery and charge limit sounds in one go, from Settings → Sounds or the menu bar. You can still choose any sound for any event, including 10 standalone tones (bloom, crest, dew, drift, glass, halt, hum, lumen, pulse, spark) or your own imported audio files. Volume control and mute.
 - **4 events**, each with its own enabled toggle, label, style, theme (or the global theme) and sound:
 
   | Event | Fires when | Default style | Default sound | Default theme |
@@ -42,7 +42,7 @@ Requires macOS 13 or later, on Apple silicon or Intel.
 - **Quiet mode**: skip animations and sounds while you share or record your screen, while you're on a call (any app using the microphone or camera), while a full-screen app is in front, or during a daily schedule. Sharing and call detection are on by default.
 - **Launch at login** through `SMAppService`, switched on automatically the first time the app runs from Applications.
 - **Live preview stage** in Settings: a miniature desktop on the Events, Animations, Themes and Text panes loops the real animation and re-renders instantly as you edit any slider, color or font. Zoom in on the animation or view the whole screen, switch which event is shown, or hit **Play on Screen** for a full-size run. Low Battery and Charge Limit previews use your thresholds; the others use the current battery level. Previews always play, even in quiet mode.
-- **Menu bar menu** to preview events, switch the animation for all events, switch the theme, mute sounds, and pick one of 5 menu bar icons.
+- **Menu bar menu** to preview events, switch the animation for all events, switch the theme, switch the sound theme, mute sounds, and pick one of 5 menu bar icons.
 - **JSON import/export** of all settings.
 
 ### Settings file
@@ -98,7 +98,7 @@ Excerpt:
 
 - macOS 13 Ventura or later, on Apple silicon or Intel
 - Xcode 16 or later to build (the project uses synchronized folders)
-- Python 3, only if you regenerate the sounds
+- Python 3, only if you regenerate the sounds (plus NumPy for the sound themes)
 
 ## Build
 
@@ -124,13 +124,17 @@ open build/DerivedData/Build/Products/Release/Voltie.app --args -previewEvent pl
 ## Regenerating assets
 
 ```sh
-python3 scripts/make_sounds.py     # writes Voltie/Resources/Sounds/{spark,drift,pulse,glass,hum}.wav
-swift scripts/make_icon.swift      # run from the repo root; writes the AppIcon.appiconset PNGs and Contents.json
+python3 scripts/make_sounds.py         # writes the standalone tones to Voltie/Resources/Sounds/*.wav
+python3 -m venv .venv && .venv/bin/pip install numpy
+.venv/bin/python scripts/make_sound_themes.py   # writes Voltie/Resources/Sounds/<theme>-<event>.m4a
+swift scripts/make_icon.swift          # run from the repo root; writes the AppIcon.appiconset PNGs and Contents.json
 ```
 
-Both scripts take an optional output directory as their first argument. `make_sounds.py` uses only the Python standard library.
+`make_sounds.py` and `make_icon.swift` take an optional output directory as their first argument. `make_sounds.py` uses only the Python standard library. `make_sound_themes.py` needs NumPy and macOS's `afconvert`, and matches the themes' loudness to the standalone tones.
 
-**Adding a built-in sound:** add a generator function to `make_sounds.py` and register it in the dict in `main()`, or drop any `.wav` into `Voltie/Resources/Sounds/`. Every bundled `.wav` becomes a sound, and its id is the file name without the extension. Ids are saved in user settings, so don't rename them later.
+**Adding a built-in sound:** add a generator function to `make_sounds.py` and register it in the dict in `main()`, or drop any `.wav` or `.m4a` into `Voltie/Resources/Sounds/`. Every bundled file becomes a sound, and its id is the file name without the extension. Ids are saved in user settings, so don't rename them later.
+
+**Adding a sound theme:** write four functions named `<theme>_pluggedIn`, `<theme>_unplugged`, `<theme>_lowBattery` and `<theme>_chargeLimit` in `make_sound_themes.py`, add the theme id to `THEMES`, regenerate, then add the theme to `SoundTheme.all` in `Voltie/Config/SoundTheme.swift`.
 
 ## Adding an animation style
 
@@ -237,15 +241,16 @@ You don't need code for a personal theme. Create it in the theme editor, or add 
 ```
 Voltie/
 ├── App/              VoltieApp (entry point, accessory policy), AppController, StatusMenu
-├── Config/           Config, ConfigStore (settings.json), PowerEvent, Theme, RGBA
+├── Config/           Config, ConfigStore (settings.json), PowerEvent, Theme, SoundTheme, RGBA
 ├── Overlay/          OverlayController (panels), StyleContext (Timeline), LayerKit (Layers, Shapes), Displays
 │   └── Styles/       OverlayStyle protocol and Styles registry, one file per style
 ├── Power/            PowerMonitor (IOKit), EventDetector, QuietMode, LaunchAtLogin
 ├── Sound/            SoundLibrary, SoundPlayer
 ├── UI/               SwiftUI settings panes and SettingsWindowController
-└── Resources/        Assets.xcassets (AppIcon), Sounds/*.wav
+└── Resources/        Assets.xcassets (AppIcon), Sounds/*.wav and *.m4a
 scripts/
-├── make_sounds.py    synthesizes the built-in sounds
+├── make_sounds.py    synthesizes the standalone tones
+├── make_sound_themes.py  synthesizes the sound themes
 └── make_icon.swift   renders the app icon
 Voltie.xcodeproj
 ```

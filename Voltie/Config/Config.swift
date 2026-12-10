@@ -284,6 +284,22 @@ extension Config {
         SoundLibrary.options(custom: customSounds)
     }
 
+    var soundGroups: [SoundGroup] {
+        SoundLibrary.groups(custom: customSounds)
+    }
+
+    var soundTheme: SoundTheme? {
+        SoundTheme.all.first { theme in
+            PowerEvent.allCases.allSatisfy { self[event: $0].sound == theme.sounds[$0] }
+        }
+    }
+
+    mutating func applySoundTheme(_ theme: SoundTheme) {
+        for event in PowerEvent.allCases {
+            self[event: event].sound = theme.sounds[event]
+        }
+    }
+
     func request(for event: PowerEvent, level: Double, style: String? = nil, theme: UUID? = nil) -> OverlayRequest {
         let entry = self[event: event]
         let styleID = style ?? entry.style

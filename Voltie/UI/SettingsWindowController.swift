@@ -10,7 +10,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         self.onClose = onClose
         let actions = AppActions(
             preview: { [weak app] event, style, theme in app?.preview(event, style: style, theme: theme) },
-            playSound: { [weak app] url in app?.playSound(url) }
+            playSound: { [weak app] url in app?.playSound(url) },
+            playSounds: { [weak app] urls in app?.playSounds(urls) }
         )
         let root = SettingsView()
             .environmentObject(app.store)
@@ -48,6 +49,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 struct AppActions {
     var preview: (PowerEvent, String?, UUID?) -> Void = { _, _, _ in }
     var playSound: (URL) -> Void = { _ in }
+    var playSounds: ([URL]) -> Void = { _ in }
 
     func preview(_ event: PowerEvent, style: String? = nil, theme: UUID? = nil) {
         preview(event, style, theme)

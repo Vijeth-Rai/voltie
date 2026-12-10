@@ -15,17 +15,23 @@ def envelope(t, attack, decay):
     return rise * math.exp(-t / decay)
 
 
+def taper(i, count, portion=0.25):
+    edge = count * (1 - portion)
+    return 1.0 if i < edge else 0.5 + 0.5 * math.cos(math.pi * (i - edge) / (count - edge))
+
+
 def tone(freq, duration, attack=0.004, decay=0.18, partials=((1, 1.0),), start=0.0, glide=0.0):
-    samples = [0.0] * int((start + duration) * RATE)
+    count = int(max(duration, attack + decay * 5.5) * RATE)
+    samples = [0.0] * (int(start * RATE) + count)
     phases = [0.0] * len(partials)
-    for i in range(int(duration * RATE)):
+    for i in range(count):
         t = i / RATE
-        f = freq * (1 + glide * t / duration)
+        f = freq * (1 + glide * min(t / duration, 1.0))
         value = 0.0
         for index, (ratio, gain) in enumerate(partials):
             phases[index] += 2 * math.pi * f * ratio / RATE
             value += gain * math.sin(phases[index])
-        samples[int(start * RATE) + i] = value * envelope(t, attack, decay)
+        samples[int(start * RATE) + i] = value * envelope(t, attack, decay) * taper(i, count)
     return samples
 
 
@@ -38,10 +44,17 @@ def mix(*layers):
     return out
 
 
-def finish(samples, tail=0.02):
-    fade = int(tail * RATE)
-    for i in range(fade):
-        samples[-1 - i] *= i / fade
+def trim(samples, floor=-54):
+    peak = max(abs(s) for s in samples) or 1.0
+    limit = peak * 10 ** (floor / 20)
+    end = max(i for i, s in enumerate(samples) if abs(s) > limit) + 1
+    samples = samples[:end]
+    count = len(samples)
+    return [s * taper(i, count, 0.2) for i, s in enumerate(samples)]
+
+
+def finish(samples):
+    samples = trim(samples)
     peak = max(abs(s) for s in samples) or 1.0
     return [s / peak * 0.7 for s in samples]
 
@@ -88,9 +101,8 @@ def hum():
 
 
 def voice(freq, duration, attack=0.01, decay=0.3, partials=((1, 1.0),), start=0.0, gain=1.0, bend=0.0, settle=0.03, detune=0.0):
-    count = int(duration * RATE)
+    count = int(max(duration, attack + decay * 5.5) * RATE)
     offset = int(start * RATE)
-    release = int(0.015 * RATE)
     spread = (1 - detune, 1 + detune) if detune else (1.0,)
     phases = [0.0] * (len(partials) * len(spread))
     samples = [0.0] * (offset + count)
@@ -98,7 +110,7 @@ def voice(freq, duration, attack=0.01, decay=0.3, partials=((1, 1.0),), start=0.
         t = i / RATE
         f = freq * (1 + bend * math.exp(-t / settle))
         rise = 0.5 - 0.5 * math.cos(math.pi * min(t / attack, 1.0))
-        fall = min((count - i) / release, 1.0)
+        fall = taper(i, count)
         value = 0.0
         slot = 0
         for ratio, weight in partials:
@@ -111,7 +123,7 @@ def voice(freq, duration, attack=0.01, decay=0.3, partials=((1, 1.0),), start=0.
     return samples
 
 
-def space(samples, wet=0.1, size=0.72, damp=0.35, tail=0.25):
+def space(samples, wet=0.1, size=0.72, damp=0.35, tail=0.6):
     dry = samples + [0.0] * int(tail * RATE)
     room = [0.0] * len(dry)
     combs = (1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617)
@@ -163,10 +175,8 @@ def loudness(samples, window=0.2):
     return 10 * math.log10(best / span)
 
 
-def level(samples, target, tail=0.06, ceiling=0.85):
-    fade = int(tail * RATE)
-    for i in range(fade):
-        samples[-1 - i] *= 0.5 - 0.5 * math.cos(math.pi * i / fade)
+def level(samples, target, ceiling=0.85):
+    samples = trim(samples)
     gain = min(10 ** ((target - loudness(samples)) / 20), ceiling / max(abs(s) for s in samples))
     return [s * gain for s in samples]
 
@@ -178,19 +188,19 @@ def bloom():
         voice(f, 0.95 - 0.07 * k, attack=0.045, decay=0.42, partials=warm, start=0.075 * k, gain=1.0 - 0.1 * k, detune=0.0018)
         for k, f in enumerate(chord)
     ]
-    return space(mix(*notes), wet=0.1, tail=0.2)
+    return space(mix(*notes), wet=0.1, tail=0.6)
 
 
 def dew():
     drop = ((1, 1.0), (2, 0.1), (3, 0.025))
-    return space(voice(1174.66, 0.42, attack=0.0025, decay=0.085, partials=drop, bend=-0.2, settle=0.02), wet=0.11, tail=0.3)
+    return space(voice(1174.66, 0.42, attack=0.0025, decay=0.085, partials=drop, bend=-0.2, settle=0.02), wet=0.11, tail=0.6)
 
 
 def lumen():
     bell = ((1, 1.0), (2, 0.18), (3.01, 0.05), (4.2, 0.03))
     stars = ((1318.51, 0.0, 0.9), (1760.0, 0.065, 0.75), (2217.46, 0.13, 0.55), (1975.53, 0.21, 0.6))
     notes = [voice(f, 0.7, attack=0.006, decay=0.24, partials=bell, start=s, gain=g, detune=0.0012) for f, s, g in stars]
-    return space(mix(*notes), wet=0.11, tail=0.25)
+    return space(mix(*notes), wet=0.11, tail=0.6)
 
 
 def halt():
@@ -201,7 +211,7 @@ def halt():
             voice(523.25, 0.6, attack=0.012, decay=0.24, partials=round_tone, start=0.2, gain=0.9),
         ),
         wet=0.09,
-        tail=0.25,
+        tail=0.6,
     )
 
 
@@ -215,7 +225,7 @@ def crest():
             voice(1174.66, 0.7, attack=0.01, decay=0.26, partials=mallet, start=0.15, gain=0.32),
         ),
         wet=0.09,
-        tail=0.25,
+        tail=0.6,
     )
 
 

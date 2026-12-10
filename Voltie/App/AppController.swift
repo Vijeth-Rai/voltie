@@ -46,6 +46,10 @@ final class AppController: NSObject, NSApplicationDelegate {
         player.play(url, volume: store.config.audio.volume)
     }
 
+    func playSounds(_ urls: [URL]) {
+        player.play(urls, volume: store.config.audio.volume)
+    }
+
     private func process(_ snapshot: PowerSnapshot) {
         let config = store.config
         let events = detector.process(snapshot, thresholds: config.thresholds).filter { config[event: $0].enabled }

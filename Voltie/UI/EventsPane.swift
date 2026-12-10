@@ -51,8 +51,12 @@ private struct EventEditor: View {
                         HStack {
                             Picker("Sound", selection: entry.sound) {
                                 Text("None").tag(String?.none)
-                                ForEach(store.config.sounds) { sound in
-                                    Text(sound.name).tag(String?.some(sound.id))
+                                ForEach(store.config.soundGroups) { group in
+                                    Section(group.name) {
+                                        ForEach(group.sounds) { sound in
+                                            Text(sound.title).tag(String?.some(sound.id))
+                                        }
+                                    }
                                 }
                             }
                             .labelsHidden()
