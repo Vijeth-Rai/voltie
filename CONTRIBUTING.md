@@ -39,6 +39,24 @@ Quit any running copy of Voltie first. See [Testing with launch previews](README
 
 Don't hand-edit generated assets. Change the script and run it again.
 
+## Demo video
+
+The promo video is rendered offline from the real animation code. Nothing is recorded from your screen. To regenerate it:
+
+```sh
+scripts/demo/render.sh
+```
+
+The script compiles `Voltie/Config`, `Voltie/Overlay` and `Voltie/Sound` together with `scripts/demo/Sources`, renders every frame with `CARenderer`, mixes the bundled sounds, and writes `dist/voltie-demo.mp4` (1920×1080, 60 fps, H.264 and AAC). It takes about a minute and needs only Xcode.
+
+| Option | What it does |
+| --- | --- |
+| `--out <path>` | Writes the movie to a different path. |
+| `--preview <dir> <seconds>...` | Renders single frames to PNG without encoding, which is handy while editing shots. |
+| `--stills <dir> <seconds>...` | Extracts frames from the finished movie. Add `--movie <path>` to read a different file. |
+
+The storyboard lives in `scripts/demo/Sources/Shots/`, and the wallpapers are generated in `scripts/demo/Sources/Scene/Wallpaper.swift`.
+
 ## Pull request checklist
 
 - [ ] The `xcodebuild` command above builds cleanly.
