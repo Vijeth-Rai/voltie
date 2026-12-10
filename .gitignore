@@ -22,3 +22,4 @@ Packages/
 
 __pycache__/
 *.pyc
+dist/
