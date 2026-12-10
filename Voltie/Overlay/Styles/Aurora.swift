@@ -55,9 +55,12 @@ struct Aurora: OverlayStyle {
         group.addSublayer(rim)
         rim.run(timeline.keyframes("transform.scale.x", [(0, 0.0), (rise.upperBound, 1.0), (timeline.total, 1.0)], easing: .settle))
 
-        let badge = Layers.badge(context, size: context.textSize, window: rise)
-        let offset = depth * 0.5 + badge.layer.bounds.height / 2
+        let badge = Layers.badge(context, size: context.textSize, window: rise, glass: true)
+        let offset = depth * 0.4 + badge.layer.bounds.height / 2
         badge.layer.position = CGPoint(x: bounds.midX, y: atTop ? edge - context.menuBarHeight - offset : edge + offset + 70 * scale)
+        let shade = Layers.veil(at: badge.layer.position, size: CGSize(width: badge.layer.bounds.width * 2.4, height: badge.layer.bounds.height * 3), strength: 0.32)
+        group.addSublayer(shade)
+        shade.run(timeline.keyframes("opacity", [(0, 0.0), (rise.lowerBound + 0.25, 0.0), (rise.lowerBound + 0.6, 1.0), (timeline.total, 1.0)]))
         group.addSublayer(badge.layer)
         Motion.reveal(badge.layer, timeline, at: rise.lowerBound + 0.25, from: 0.9, blur: 10)
         if context.event == .lowBattery {

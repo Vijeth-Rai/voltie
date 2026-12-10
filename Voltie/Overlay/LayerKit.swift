@@ -264,7 +264,7 @@ enum Layers {
         return BatteryGlyph(layer: root, fill: fill, fillWidth: fillWidth)
     }
 
-    static func badge(_ context: StyleContext, size: CGFloat, window: ClosedRange<Double>) -> (layer: CALayer, battery: BatteryGlyph) {
+    static func badge(_ context: StyleContext, size: CGFloat, window: ClosedRange<Double>, glass: Bool = false) -> (layer: CALayer, battery: BatteryGlyph) {
         let scale = context.scale
         let gap = 9 * scale
         let battery = Layers.battery(height: size * 0.6, context: context)
@@ -284,11 +284,24 @@ enum Layers {
         let contentHeight = rowHeight + (caption.map { $0.bounds.height + spacing } ?? 0)
         let badge = CALayer()
         badge.bounds = CGRect(x: 0, y: 0, width: contentWidth + horizontal * 2, height: contentHeight + vertical * 2)
-        badge.backgroundColor = context.theme.background.cgColor
         badge.cornerRadius = min(badge.bounds.height / 2, 24 * scale)
         badge.borderWidth = max(1, scale * 0.75)
-        badge.borderColor = context.theme.color(at: 0.6).opacity(0.22).cgColor
-        badge.glow(context.theme, intensity: context.intensity, boost: 0.7)
+        if glass {
+            badge.backgroundColor = context.theme.color(at: 0.5).mix(RGBA(0xFFFFFF), 0.35).opacity(0.12).cgColor
+            badge.borderColor = RGBA(0xFFFFFF, alpha: 0.2).cgColor
+            let sheen = CAGradientLayer()
+            sheen.frame = badge.bounds
+            sheen.cornerRadius = badge.cornerRadius
+            sheen.colors = [RGBA(0xFFFFFF, alpha: 0).cgColor, RGBA(0xFFFFFF, alpha: 0.12).cgColor]
+            sheen.startPoint = CGPoint(x: 0.5, y: 0)
+            sheen.endPoint = CGPoint(x: 0.5, y: 1)
+            badge.addSublayer(sheen)
+            ([battery.layer] + row.dropFirst() + [caption].compactMap { $0 }).forEach { softShadow($0, radius: 8 * scale, opacity: 0.35) }
+        } else {
+            badge.backgroundColor = context.theme.background.cgColor
+            badge.borderColor = context.theme.color(at: 0.6).opacity(0.22).cgColor
+            badge.glow(context.theme, intensity: context.intensity, boost: 0.7)
+        }
 
         var x = badge.bounds.midX - rowWidth / 2
         let rowY = badge.bounds.maxY - vertical - rowHeight / 2
