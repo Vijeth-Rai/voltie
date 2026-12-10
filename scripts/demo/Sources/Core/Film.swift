@@ -4,16 +4,15 @@ final class Film {
     let canvas: CALayer
     let duration: Double
     var pad: Pad?
-    var accents: [Double] = []
-    private let placed: [(start: Double, shot: Shot)]
+    private let placed: [(start: Double, fade: Double, floor: Double, shot: Shot)]
 
-    init(_ shots: [Shot]) {
+    init(_ shots: [Shot], opening: (brightness: Double, over: Double), overlap: Double) {
         var start = 0.0
-        placed = shots.map { shot in
-            defer { start += shot.duration }
-            return (start, shot)
+        placed = shots.enumerated().map { index, shot in
+            defer { start += shot.duration - overlap }
+            return index == 0 ? (start, opening.over, opening.brightness, shot) : (start, overlap, 0, shot)
         }
-        duration = start
+        duration = placed.last.map { $0.start + $0.shot.duration } ?? 0
         canvas = CALayer.sized(Stage.pixelSize)
         canvas.backgroundColor = CGColor(gray: 0, alpha: 1)
         let viewport = CALayer.sized()
@@ -37,7 +36,7 @@ final class Film {
     }
 
     var soundtrack: Soundtrack {
-        Soundtrack(cues: cues, duration: duration, pad: pad, thumps: accents)
+        Soundtrack(cues: cues, duration: duration, pad: pad)
     }
 
     func update(_ time: Double) {
@@ -48,6 +47,7 @@ final class Film {
             let active = local >= 0 && local < entry.shot.duration
             entry.shot.layer.isHidden = !active
             if active {
+                entry.shot.layer.opacity = Float(lerp(entry.floor, 1, Curve.drift(progress(local, from: 0, over: entry.fade))))
                 entry.shot.update(local)
             }
         }

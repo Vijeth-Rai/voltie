@@ -7,11 +7,14 @@ struct Cue {
     var pan = 0.0
 }
 
-protocol Shot: AnyObject {
+protocol Animated: AnyObject {
+    func update(_ time: Double)
+}
+
+protocol Shot: Animated {
     var duration: Double { get }
     var layer: CALayer { get }
     var cues: [Cue] { get }
-    func update(_ time: Double)
 }
 
 extension CALayer {

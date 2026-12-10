@@ -4,15 +4,10 @@ struct Soundtrack {
     let cues: [Cue]
     let duration: Double
     var pad: Pad?
-    var thumps: [Double] = []
 
     func mix() throws -> StereoBuffer {
         var buffer = StereoBuffer(duration: duration)
         pad?.render(into: &buffer)
-        let thump = Thump.samples()
-        for time in thumps {
-            buffer.add(thump, at: time, gain: 0.32, pan: 0)
-        }
         var cache: [String: [Float]] = [:]
         for cue in cues {
             if cache[cue.sound] == nil {

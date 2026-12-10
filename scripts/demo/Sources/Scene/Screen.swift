@@ -8,27 +8,28 @@ final class Screen {
     }
 
     let layer = CALayer.sized(Stage.screen)
+    let apps = CALayer.sized(Stage.screen)
     let overlays = CALayer.sized(Stage.screen)
+    let marks = CALayer.sized(Stage.screen)
     let menuBar: MenuBar
 
-    init(wallpaper: Wallpaper, windows: [Window] = [], dock: Bool = true) {
+    init(wallpaper: Wallpaper, windows: [Window] = [], voltie: Bool = true, menus: Bool = true) {
         layer.masksToBounds = true
         let backdrop = CALayer.sized(Stage.screen)
         backdrop.contents = WallpaperLibrary.image(wallpaper)
         backdrop.contentsGravity = .resize
         layer.addSublayer(backdrop)
+        layer.addSublayer(apps)
         for window in windows {
             let built = AppWindow.make(window.kind, frame: window.frame, seed: window.seed)
             built.applyContentsScale(Stage.chromeScale)
-            layer.addSublayer(built)
+            apps.addSublayer(built)
         }
-        if dock {
-            layer.addSublayer(Dock.make())
-        }
-        menuBar = MenuBar(light: wallpaper.isLight)
+        menuBar = MenuBar(voltie: voltie, menus: menus)
         layer.addSublayer(menuBar.layer)
         layer.addSublayer(overlays)
         layer.addSublayer(Self.bezel())
+        layer.addSublayer(marks)
     }
 
     private static func bezel() -> CALayer {

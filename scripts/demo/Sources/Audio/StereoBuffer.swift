@@ -28,7 +28,7 @@ struct StereoBuffer {
 
     mutating func normalize(peak ceiling: Float) {
         let peak = max(left.map(abs).max() ?? 0, right.map(abs).max() ?? 0)
-        guard peak > ceiling else { return }
+        guard peak > 0 else { return }
         let gain = ceiling / peak
         for index in 0..<count {
             left[index] *= gain

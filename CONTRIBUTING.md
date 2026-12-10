@@ -49,6 +49,8 @@ scripts/demo/render.sh
 
 The script compiles `Voltie/Config`, `Voltie/Overlay` and `Voltie/Sound` together with `scripts/demo/Sources`, renders every frame with `CARenderer`, mixes the bundled sounds, and writes `dist/voltie-demo.mp4` (1920×1080, 60 fps, H.264 and AAC). It takes about a minute and needs only Xcode.
 
+The video shows each event's default style, theme and sound from `EventConfig.defaults(for:)`. If you change a default, run the script again to update the video.
+
 | Option | What it does |
 | --- | --- |
 | `--out <path>` | Writes the movie to a different path. |

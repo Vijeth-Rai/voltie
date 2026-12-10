@@ -1,9 +1,10 @@
 import QuartzCore
 
 final class DesktopShot: Shot {
-    struct Title {
-        var headline: Headline
-        var scrim: CALayer? = nil
+    struct Power {
+        var at: Double
+        var level: Double
+        var charging: Bool
     }
 
     let duration: Double
@@ -11,40 +12,29 @@ final class DesktopShot: Shot {
     let cues: [Cue]
     private let screen: Screen
     private let camera: Camera
-    private let clips: [OverlayClip]
-    private let fires: [Fire]
-    private let battery: (level: Double, charging: Bool)
-    private let titles: [Title]
+    private let power: [Power]
+    private let parts: [Animated]
 
-    init(duration: Double, screen: Screen, camera: Camera, fires: [Fire], battery: (Double, Bool), titles: [Title] = [], shade: CALayer? = nil) {
+    init(duration: Double, screen: Screen, camera: Camera = Camera(still: .full), clips: [OverlayClip] = [], power: [Power], marks: [Marker] = [], captions: [Caption], extras: [Animated] = []) {
         self.duration = duration
         self.screen = screen
         self.camera = camera
-        self.fires = fires
-        self.battery = battery
-        self.titles = titles
+        self.power = power.sorted { $0.at < $1.at }
+        cues = clips.compactMap(\.fire.cue)
+        parts = clips + marks + captions + extras
         layer.masksToBounds = true
-        let zoom = camera.maxZoom
-        clips = fires.map { OverlayClip($0.request, at: $0.at, entry: $0.entry, zoom: zoom) }
         clips.forEach { screen.overlays.addSublayer($0.layer) }
-        cues = fires.compactMap(\.cue)
+        marks.forEach { screen.marks.addSublayer($0.layer) }
         screen.layer.anchorPoint = .zero
         layer.addSublayer(screen.layer)
-        if let shade { layer.addSublayer(shade) }
-        for title in titles {
-            if let scrim = title.scrim { layer.addSublayer(scrim) }
-            layer.addSublayer(title.headline.layer)
-        }
+        captions.forEach { layer.addSublayer($0.layer) }
     }
 
     func update(_ time: Double) {
         Camera.apply(camera.framing(at: time), to: screen.layer)
-        clips.forEach { $0.update(time) }
-        let current = fires.last { $0.at <= time }
-        screen.menuBar.setBattery(level: current?.level ?? battery.level, charging: current?.event.isCharging ?? battery.charging)
-        for title in titles {
-            title.headline.update(time)
-            title.scrim?.opacity = Float(title.headline.presence(at: time))
+        if let state = power.last(where: { $0.at <= time }) ?? power.first {
+            screen.menuBar.setBattery(level: state.level, charging: state.charging)
         }
+        parts.forEach { $0.update(time) }
     }
 }

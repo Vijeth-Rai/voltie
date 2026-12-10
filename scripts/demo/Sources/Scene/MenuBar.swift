@@ -2,22 +2,24 @@ import AppKit
 
 final class MenuBar {
     let layer: CALayer
+    let batteryFrame: CGRect
     private let batteryFill = CALayer()
     private let batteryBolt: CAShapeLayer
     private let fillWidth: CGFloat = 17
 
-    init(light: Bool) {
+    init(voltie: Bool, menus: Bool) {
         let height = Stage.menuBarHeight
         let width = Stage.screen.width
         layer = Layers.container(CGRect(x: 0, y: Stage.screen.height - height, width: width, height: height))
         let tint = CAGradientLayer()
         tint.frame = layer.bounds
-        tint.colors = [RGBA(0x000000, alpha: light ? 0.3 : 0.16).cgColor, RGBA(0x000000, alpha: light ? 0.42 : 0.3).cgColor]
+        tint.colors = [RGBA(0x000000, alpha: 0.16).cgColor, RGBA(0x000000, alpha: 0.3).cgColor]
         layer.addSublayer(tint)
 
         let midY = height / 2
         var x: CGFloat = 20
-        for (index, title) in ["Finder", "File", "Edit", "View", "Go", "Window", "Help"].enumerated() {
+        let titles: [String] = menus ? ["Finder", "File", "Edit", "View", "Go", "Window", "Help"] : []
+        for (index, title) in titles.enumerated() {
             let item = Self.text(title, weight: index == 0 ? .bold : .regular)
             item.position = CGPoint(x: x + item.bounds.width / 2, y: midY)
             layer.addSublayer(item)
@@ -41,6 +43,7 @@ final class MenuBar {
         right -= 40
 
         let battery = Layers.container(CGRect(x: right - 26, y: midY - 6, width: 26, height: 12))
+        batteryFrame = battery.frame.offsetBy(dx: 0, dy: layer.frame.minY)
         let body = Layers.shape(CGPath(roundedRect: CGRect(x: 0.5, y: 0.5, width: 22, height: 11), cornerWidth: 3.2, cornerHeight: 3.2, transform: nil), stroke: RGBA(0xFFFFFF, alpha: 0.55), lineWidth: 1)
         battery.addSublayer(body)
         battery.addSublayer(Layers.shape(CGPath(roundedRect: CGRect(x: 24, y: 4, width: 1.6, height: 4), cornerWidth: 0.8, cornerHeight: 0.8, transform: nil), fill: RGBA(0xFFFFFF, alpha: 0.55)))
@@ -54,9 +57,11 @@ final class MenuBar {
         layer.addSublayer(battery)
         right -= 48
 
-        let voltie = Layers.shape(Shapes.bolt(in: CGRect(x: 0, y: 0, width: 11, height: 15)), fill: RGBA(0xFFFFFF, alpha: 0.95))
-        voltie.frame = CGRect(x: right - 11, y: midY - 7.5, width: 11, height: 15)
-        layer.addSublayer(voltie)
+        if voltie {
+            let icon = Layers.shape(Shapes.bolt(in: CGRect(x: 0, y: 0, width: 11, height: 15)), fill: RGBA(0xFFFFFF, alpha: 0.95))
+            icon.frame = CGRect(x: right - 11, y: midY - 7.5, width: 11, height: 15)
+            layer.addSublayer(icon)
+        }
 
         setBattery(level: 0.8, charging: false)
         layer.applyContentsScale(Stage.chromeScale)
