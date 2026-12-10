@@ -107,7 +107,8 @@ private struct QuietSection: View {
         let quiet = $store.config.quiet
         Section {
             Toggle("While a full-screen app is in front", isOn: quiet.fullScreen)
-            Toggle("While screen sharing", isOn: quiet.screenSharing)
+            Toggle("While sharing or recording the screen", isOn: quiet.screenSharing)
+            Toggle("While on a call (microphone or camera in use)", isOn: quiet.calls)
             Toggle("On a schedule", isOn: quiet.scheduled)
             if store.config.quiet.scheduled {
                 DatePicker("From", selection: time(quiet.start), displayedComponents: .hourAndMinute)

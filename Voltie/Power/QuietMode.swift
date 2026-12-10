@@ -10,6 +10,7 @@ enum QuietMode {
         (config.scheduled && isScheduled(config, at: date))
             || (config.fullScreen && isFullScreenActive())
             || (config.screenSharing && isScreenSharing())
+            || (config.calls && isOnCall())
     }
 
     static func isScheduled(_ config: QuietConfig, at date: Date) -> Bool {
@@ -37,8 +38,12 @@ enum QuietMode {
     }
 
     static func isScreenSharing() -> Bool {
-        NSWorkspace.shared.runningApplications.contains { app in
+        ScreenCapture.isActive || NSWorkspace.shared.runningApplications.contains { app in
             app.bundleIdentifier.map(sharingBundles.contains) ?? false
         }
+    }
+
+    static func isOnCall() -> Bool {
+        Microphone.isInUse || Camera.isInUse
     }
 }

@@ -39,7 +39,7 @@ Requires macOS 13 or later, on Apple silicon or Intel.
   Charge Limit is only a notification. Voltie does not stop charging. Low Battery and Charge Limit need an internal battery.
 - **Text**: show or hide the percentage and label, and set the font family, weight, size and color.
 - **Displays**: show overlays on the main display, on all displays, or on the ones you select.
-- **Quiet mode**: skip animations and sounds while a full-screen app is in front, while screen sharing (macOS Screen Sharing or a Zoom share), or during a daily schedule.
+- **Quiet mode**: skip animations and sounds while you share or record your screen, while you're on a call (any app using the microphone or camera), while a full-screen app is in front, or during a daily schedule. Sharing and call detection are on by default.
 - **Launch at login** through `SMAppService`, switched on automatically the first time the app runs from Applications.
 - **Live preview stage** in Settings: a miniature desktop on the Events, Animations, Themes and Text panes loops the real animation and re-renders instantly as you edit any slider, color or font. Zoom in on the animation or view the whole screen, switch which event is shown, or hit **Play on Screen** for a full-size run. Low Battery and Charge Limit previews use your thresholds; the others use the current battery level. Previews always play, even in quiet mode.
 - **Menu bar menu** to preview events, switch the animation for all events, switch the theme, mute sounds, and pick one of 5 menu bar icons.

@@ -179,11 +179,25 @@ struct DisplayConfig: Codable, Hashable {
 struct QuietConfig: Codable, Hashable {
     var fullScreen: Bool
     var screenSharing: Bool
+    var calls: Bool
     var scheduled: Bool
     var start: Int
     var end: Int
 
-    static let defaults = QuietConfig(fullScreen: false, screenSharing: true, scheduled: false, start: 22 * 60, end: 7 * 60)
+    static let defaults = QuietConfig(fullScreen: false, screenSharing: true, calls: true, scheduled: false, start: 22 * 60, end: 7 * 60)
+}
+
+extension QuietConfig {
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let fallback = QuietConfig.defaults
+        fullScreen = container.lenient(.fullScreen) ?? fallback.fullScreen
+        screenSharing = container.lenient(.screenSharing) ?? fallback.screenSharing
+        calls = container.lenient(.calls) ?? fallback.calls
+        scheduled = container.lenient(.scheduled) ?? fallback.scheduled
+        start = container.lenient(.start) ?? fallback.start
+        end = container.lenient(.end) ?? fallback.end
+    }
 }
 
 struct Config: Codable, Hashable {
