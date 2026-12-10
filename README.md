@@ -2,6 +2,15 @@
 
 A native macOS menu bar app that plays a short charging animation when your Mac's power state changes. Swift and AppKit, Core Animation overlays, a SwiftUI settings window. No Dock icon.
 
+## Install
+
+1. Download **Voltie.dmg** from the [latest release](https://github.com/Vijeth-Rai/voltie/releases/latest).
+2. Open it and drag **Voltie** into **Applications**.
+3. Open Voltie. macOS blocks it the first time because it isn't notarized yet: go to **System Settings → Privacy & Security** and click **Open Anyway**.
+4. Look for the bolt icon in the menu bar. Use **Preview** to see the animations and **Settings…** to customize them. Turn on **Launch at Login** under **General** so it starts with your Mac.
+
+Requires macOS 13 or later, on Apple silicon or Intel.
+
 ## Features
 
 - **10 animation styles**
