@@ -1,4 +1,4 @@
-import QuartzCore
+import AppKit
 
 protocol OverlayStyle: Sendable {
     static var id: String { get }
@@ -7,10 +7,15 @@ protocol OverlayStyle: Sendable {
     var positions: [Position] { get }
     var defaults: StyleConfig { get }
     func render(in root: CALayer, context: StyleContext)
+    func focus(_ settings: StyleConfig, in geometry: ScreenGeometry) -> CGRect?
 }
 
 extension OverlayStyle {
     var id: String { Self.id }
+
+    func focus(_ settings: StyleConfig, in geometry: ScreenGeometry) -> CGRect? {
+        nil
+    }
 }
 
 enum Styles {

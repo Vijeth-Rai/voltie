@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 enum Position: String, Codable, CaseIterable, Identifiable {
     case topLeft, top, topRight
@@ -108,17 +109,36 @@ struct TextConfig: Codable, Hashable {
     var size: Double
     var color: RGBA
 
-    static let defaults = TextConfig(showPercent: true, showLabel: true, font: "", weight: .semibold, size: 22, color: RGBA(0xFFFFFF))
+    static let systemRounded = ""
+    static let system = "System"
+    static let systemMono = "System Mono"
+    static let systemFonts = [(systemRounded, "System Rounded"), (system, "System"), (systemMono, "System Mono")]
+
+    static let defaults = TextConfig(showPercent: true, showLabel: true, font: systemRounded, weight: .semibold, size: 22, color: RGBA(0xFFFFFF))
 
     func font(size: CGFloat, weight override: FontWeight? = nil) -> NSFont {
         let resolved = override ?? weight
-        let custom = font.isEmpty ? nil : NSFontManager.shared.font(
-            withFamily: font,
-            traits: [],
-            weight: resolved.managerWeight,
-            size: size
-        )
-        return custom ?? .monospacedDigitSystemFont(ofSize: size, weight: resolved.system)
+        switch font {
+        case Self.systemRounded:
+            return Self.tabular(.systemFont(ofSize: size, weight: resolved.system), design: .rounded)
+        case Self.system:
+            return .monospacedDigitSystemFont(ofSize: size, weight: resolved.system)
+        case Self.systemMono:
+            return .monospacedSystemFont(ofSize: size, weight: resolved.system)
+        default:
+            return NSFontManager.shared.font(withFamily: font, traits: [], weight: resolved.managerWeight, size: size)
+                ?? .monospacedDigitSystemFont(ofSize: size, weight: resolved.system)
+        }
+    }
+
+    private static func tabular(_ base: NSFont, design: NSFontDescriptor.SystemDesign) -> NSFont {
+        let descriptor = (base.fontDescriptor.withDesign(design) ?? base.fontDescriptor).addingAttributes([
+            .featureSettings: [[
+                NSFontDescriptor.FeatureKey.typeIdentifier: kNumberSpacingType,
+                NSFontDescriptor.FeatureKey.selectorIdentifier: kMonospacedNumbersSelector,
+            ]],
+        ])
+        return NSFont(descriptor: descriptor, size: base.pointSize) ?? base
     }
 }
 
@@ -248,6 +268,28 @@ extension Config {
 
     var sounds: [SoundOption] {
         SoundLibrary.options(custom: customSounds)
+    }
+
+    func request(for event: PowerEvent, level: Double, style: String? = nil, theme: UUID? = nil) -> OverlayRequest {
+        let entry = self[event: event]
+        let styleID = style ?? entry.style
+        return OverlayRequest(
+            event: event,
+            label: entry.label,
+            level: level,
+            style: Styles.style(styleID),
+            settings: self[style: styleID],
+            theme: self.theme(theme ?? entry.theme),
+            text: text
+        )
+    }
+
+    func previewLevel(for event: PowerEvent, current: Int) -> Double {
+        switch event {
+        case .lowBattery: Double(thresholds.low) / 100
+        case .chargeLimit: Double(thresholds.limit) / 100
+        case .pluggedIn, .unplugged: Double(current) / 100
+        }
     }
 
     func soundURL(_ id: String?) -> URL? {

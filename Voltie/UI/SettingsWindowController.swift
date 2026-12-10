@@ -16,7 +16,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             .environmentObject(app.store)
             .environment(\.appActions, actions)
         window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 780, height: 600),
+            contentRect: NSRect(x: 0, y: 0, width: 940, height: 780),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
@@ -25,7 +25,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         window.title = "Voltie"
         window.isReleasedWhenClosed = false
         window.contentViewController = NSHostingController(rootView: root)
-        window.setContentSize(NSSize(width: 780, height: 600))
+        window.setContentSize(NSSize(width: 940, height: 780))
         window.center()
         window.delegate = self
     }

@@ -40,7 +40,7 @@ struct ThemesPane: View {
                 .buttonStyle(.borderless)
                 .padding(8)
             }
-            .frame(width: 200)
+            .frame(width: 210)
             ThemeEditor(id: selection ?? store.config.activeTheme)
         }
         .onAppear {
@@ -75,11 +75,12 @@ private struct ThemeRow: View {
 private struct ThemeEditor: View {
     let id: UUID
     @EnvironmentObject private var store: ConfigStore
-    @Environment(\.appActions) private var actions
+    @State private var event: PowerEvent = .pluggedIn
 
     var body: some View {
         let theme = $store.config[theme: id]
         VStack(spacing: 0) {
+            PreviewStage(style: nil, theme: id, event: $event)
             Form {
                 Section {
                     TextField("Name", text: theme.name)
@@ -93,11 +94,7 @@ private struct ThemeEditor: View {
                     }
                 }
                 Section("Gradient") {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(LinearGradient(colors: theme.wrappedValue.gradient.map { Color(nsColor: $0.nsColor) }, startPoint: .leading, endPoint: .trailing))
-                        .frame(height: 28)
-                        .shadow(color: Color(nsColor: theme.wrappedValue.glow.nsColor).opacity(theme.wrappedValue.glowStrength), radius: theme.wrappedValue.glowRadius / 3)
-                    LabeledContent("Stops") {
+                        LabeledContent("Stops") {
                         HStack {
                             ForEach(theme.wrappedValue.gradient.indices, id: \.self) { index in
                                 ColorPicker("Stop \(index + 1)", selection: theme.gradient[index].color, supportsOpacity: true)
@@ -125,19 +122,6 @@ private struct ThemeEditor: View {
                     ColorPicker("Glow Color", selection: theme.glow.color, supportsOpacity: true)
                     ValueSlider(title: "Glow Radius", value: theme.glowRadius, range: 0...60, step: 1) { "\(Int($0))pt" }
                     ValueSlider(title: "Glow Strength", value: theme.glowStrength, range: 0...1) { "\(Int($0 * 100))%" }
-                }
-                Section {
-                    HStack {
-                        Spacer()
-                        ForEach(PowerEvent.allCases) { event in
-                            Button {
-                                actions.preview(event, theme: id)
-                            } label: {
-                                Image(systemName: event.symbol)
-                            }
-                            .help("Preview \(event.title)")
-                        }
-                    }
                 }
             }
             .formStyle(.grouped)

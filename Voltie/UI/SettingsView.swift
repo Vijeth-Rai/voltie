@@ -12,7 +12,7 @@ struct SettingsView: View {
             GeneralPane().tabItem { Label("General", systemImage: "gearshape") }
         }
         .padding(12)
-        .frame(minWidth: 720, minHeight: 540)
+        .frame(minWidth: 860, minHeight: 700)
     }
 }
 

@@ -28,51 +28,51 @@ extension Theme {
     static let ocean = Theme(
         id: UUID(uuidString: "0CEA0000-0000-4000-8000-000000000001")!,
         name: "Ocean",
-        gradient: [RGBA(0x0066FF), RGBA(0x00C2FF), RGBA(0x7CF3FF)],
-        background: RGBA(0x07121F, alpha: 0.92),
-        glow: RGBA(0x1FA8FF),
-        glowRadius: 18,
-        glowStrength: 0.8
+        gradient: [RGBA(0x0A5CFF), RGBA(0x19B4FF), RGBA(0x8EF0FF)],
+        background: RGBA(0x03070D, alpha: 0.96),
+        glow: RGBA(0x1E9BFF),
+        glowRadius: 20,
+        glowStrength: 0.75
     )
 
     static let ember = Theme(
         id: UUID(uuidString: "0CEA0000-0000-4000-8000-000000000002")!,
         name: "Ember",
-        gradient: [RGBA(0xFF3D00), RGBA(0xFF8A00), RGBA(0xFFD166)],
-        background: RGBA(0x1A0A05, alpha: 0.92),
-        glow: RGBA(0xFF5A1F),
-        glowRadius: 20,
-        glowStrength: 0.85
+        gradient: [RGBA(0xFF3B1F), RGBA(0xFF8A1F), RGBA(0xFFD36B)],
+        background: RGBA(0x0D0503, alpha: 0.96),
+        glow: RGBA(0xFF5A2A),
+        glowRadius: 22,
+        glowStrength: 0.8
     )
 
     static let mint = Theme(
         id: UUID(uuidString: "0CEA0000-0000-4000-8000-000000000003")!,
         name: "Mint",
-        gradient: [RGBA(0x00C896), RGBA(0x5CF2B4), RGBA(0xC7FFE6)],
-        background: RGBA(0x04140F, alpha: 0.92),
-        glow: RGBA(0x2EE6A6),
-        glowRadius: 16,
+        gradient: [RGBA(0x00B386), RGBA(0x3DE8B0), RGBA(0xC9FFE9)],
+        background: RGBA(0x020A07, alpha: 0.96),
+        glow: RGBA(0x2BE0A2),
+        glowRadius: 18,
         glowStrength: 0.75
     )
 
     static let graphite = Theme(
         id: UUID(uuidString: "0CEA0000-0000-4000-8000-000000000004")!,
         name: "Graphite",
-        gradient: [RGBA(0x8E9AAF), RGBA(0xD5DBE5), RGBA(0xFFFFFF)],
-        background: RGBA(0x111214, alpha: 0.94),
-        glow: RGBA(0xB8C2D3),
-        glowRadius: 12,
-        glowStrength: 0.5
+        gradient: [RGBA(0x7D8799), RGBA(0xC9D0DB), RGBA(0xFFFFFF)],
+        background: RGBA(0x08090B, alpha: 0.96),
+        glow: RGBA(0xAEB8C8),
+        glowRadius: 14,
+        glowStrength: 0.45
     )
 
     static let volt = Theme(
         id: UUID(uuidString: "0CEA0000-0000-4000-8000-000000000005")!,
         name: "Volt",
-        gradient: [RGBA(0x7CFF00), RGBA(0xD4FF1F), RGBA(0xFFF36B)],
-        background: RGBA(0x0D1003, alpha: 0.92),
-        glow: RGBA(0xB6FF1A),
+        gradient: [RGBA(0x6BFF1A), RGBA(0xCCFF33), RGBA(0xFFF27A)],
+        background: RGBA(0x070901, alpha: 0.96),
+        glow: RGBA(0xA8FF1F),
         glowRadius: 22,
-        glowStrength: 0.85
+        glowStrength: 0.8
     )
 
     static let presets = [ocean, ember, mint, graphite, volt]

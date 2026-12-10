@@ -9,7 +9,7 @@ struct StylesPane: View {
                 Label(style.name, systemImage: style.symbol).tag(style.id)
             }
             .listStyle(.sidebar)
-            .frame(width: 190)
+            .frame(width: 210)
             StyleEditor(style: Styles.style(selection ?? NotchPop.id))
         }
     }
@@ -18,11 +18,12 @@ struct StylesPane: View {
 private struct StyleEditor: View {
     let style: any OverlayStyle
     @EnvironmentObject private var store: ConfigStore
-    @Environment(\.appActions) private var actions
+    @State private var event: PowerEvent = .pluggedIn
 
     var body: some View {
         let config = $store.config[style: style.id]
         VStack(spacing: 0) {
+            PreviewStage(style: style.id, theme: nil, event: $event)
             Form {
                 Section("Timing") {
                     ValueSlider(title: "Duration", value: config.duration, range: 0.5...8, step: 0.1) { String(format: "%.1fs", $0) }
@@ -40,16 +41,8 @@ private struct StyleEditor: View {
                 }
                 Section {
                     HStack {
-                        Button("Use for All Events") { store.config.setStyleForAllEvents(style.id) }
                         Spacer()
-                        ForEach(PowerEvent.allCases) { event in
-                            Button {
-                                actions.preview(event, style: style.id)
-                            } label: {
-                                Image(systemName: event.symbol)
-                            }
-                            .help("Preview \(event.title)")
-                        }
+                        Button("Use for All Events") { store.config.setStyleForAllEvents(style.id) }
                     }
                 }
             }

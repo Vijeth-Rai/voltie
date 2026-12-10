@@ -37,7 +37,8 @@ final class AppController: NSObject, NSApplicationDelegate {
     }
 
     func preview(_ event: PowerEvent, style: String? = nil, theme: UUID? = nil) {
-        present(event, snapshot: PowerMonitor.current(), style: style, theme: theme)
+        let level = store.config.previewLevel(for: event, current: PowerMonitor.current().level)
+        present(event, level: level, style: style, theme: theme)
     }
 
     func playSound(_ url: URL) {
@@ -48,24 +49,13 @@ final class AppController: NSObject, NSApplicationDelegate {
         let config = store.config
         let events = detector.process(snapshot, thresholds: config.thresholds).filter { config[event: $0].enabled }
         guard let event = events.last, !QuietMode.isActive(config.quiet) else { return }
-        present(event, snapshot: snapshot, style: nil, theme: nil)
+        present(event, level: snapshot.fraction, style: nil, theme: nil)
     }
 
-    private func present(_ event: PowerEvent, snapshot: PowerSnapshot, style: String?, theme: UUID?) {
+    private func present(_ event: PowerEvent, level: Double, style: String?, theme: UUID?) {
         let config = store.config
-        let eventConfig = config[event: event]
-        let styleID = style ?? eventConfig.style
-        let request = OverlayRequest(
-            event: event,
-            label: eventConfig.label,
-            level: snapshot.fraction,
-            style: Styles.style(styleID),
-            settings: config[style: styleID],
-            theme: config.theme(theme ?? eventConfig.theme),
-            text: config.text
-        )
-        overlay.present(request, on: Displays.screens(for: config.displays))
-        if !config.audio.muted, let url = config.soundURL(eventConfig.sound) {
+        overlay.present(config.request(for: event, level: level, style: style, theme: theme), on: Displays.screens(for: config.displays))
+        if !config.audio.muted, let url = config.soundURL(config[event: event].sound) {
             player.play(url, volume: config.audio.volume)
         }
     }

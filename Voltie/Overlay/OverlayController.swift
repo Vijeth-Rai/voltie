@@ -1,6 +1,6 @@
 import AppKit
 
-struct OverlayRequest {
+struct OverlayRequest: Equatable {
     let event: PowerEvent
     let label: String
     let level: Double
@@ -8,6 +8,25 @@ struct OverlayRequest {
     let settings: StyleConfig
     let theme: Theme
     let text: TextConfig
+
+    static func == (lhs: OverlayRequest, rhs: OverlayRequest) -> Bool {
+        lhs.event == rhs.event && lhs.label == rhs.label && lhs.level == rhs.level && lhs.style.id == rhs.style.id
+            && lhs.settings == rhs.settings && lhs.theme == rhs.theme && lhs.text == rhs.text
+    }
+}
+
+enum OverlayRenderer {
+    static func makeRoot(for request: OverlayRequest, geometry: ScreenGeometry, rasterScale: CGFloat) -> (layer: CALayer, timeline: Timeline) {
+        let timeline = Timeline(settings: request.settings)
+        let context = StyleContext(request: request, geometry: geometry, timeline: timeline, rasterScale: rasterScale)
+        let root = CALayer()
+        root.frame = CGRect(origin: .zero, size: geometry.size)
+        root.speed = Float(timeline.speed)
+        root.opacity = Float(request.settings.opacity)
+        request.style.render(in: root, context: context)
+        root.applyContentsScale(rasterScale)
+        return (root, timeline)
+    }
 }
 
 @MainActor
@@ -17,18 +36,21 @@ final class OverlayController {
 
     func present(_ request: OverlayRequest, on screens: [NSScreen]) {
         dismiss()
-        let timeline = Timeline(settings: request.settings)
+        var duration = 0.0
         panels = screens.map { screen in
             let panel = OverlayPanel(screen: screen)
-            let context = StyleContext(request: request, screen: screen, timeline: timeline)
-            panel.show(scale: screen.backingScaleFactor, speed: timeline.speed, opacity: request.settings.opacity) { root in
-                request.style.render(in: root, context: context)
-            }
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            let rendered = OverlayRenderer.makeRoot(for: request, geometry: ScreenGeometry(screen: screen), rasterScale: screen.backingScaleFactor)
+            panel.contentView?.layer?.addSublayer(rendered.layer)
+            CATransaction.commit()
+            panel.orderFrontRegardless()
+            duration = max(duration, rendered.timeline.realDuration)
             return panel
         }
         let task = DispatchWorkItem { [weak self] in self?.dismiss() }
         teardown = task
-        DispatchQueue.main.asyncAfter(deadline: .now() + timeline.realDuration + 0.1, execute: task)
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.1, execute: task)
     }
 
     func dismiss() {
@@ -54,24 +76,10 @@ final class OverlayPanel: NSPanel {
         setFrame(screen.frame, display: false)
         let view = NSView(frame: CGRect(origin: .zero, size: screen.frame.size))
         view.wantsLayer = true
+        view.layerUsesCoreImageFilters = true
         contentView = view
     }
 
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
-
-    func show(scale: CGFloat, speed: Double, opacity: Double, build: (CALayer) -> Void) {
-        guard let host = contentView?.layer else { return }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        let root = CALayer()
-        root.frame = host.bounds
-        root.speed = Float(speed)
-        root.opacity = Float(opacity)
-        build(root)
-        root.applyContentsScale(scale)
-        host.addSublayer(root)
-        CATransaction.commit()
-        orderFrontRegardless()
-    }
 }

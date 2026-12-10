@@ -3,23 +3,23 @@ import UniformTypeIdentifiers
 
 struct EventsPane: View {
     @EnvironmentObject private var store: ConfigStore
+    @State private var selection: PowerEvent? = .pluggedIn
 
     var body: some View {
-        VStack(spacing: 0) {
-            Form {
-                ForEach(PowerEvent.allCases) { event in
-                    Section {
-                        EventEditor(event: event)
-                    } header: {
-                        Label(event.title, systemImage: event.symbol)
+        HStack(spacing: 0) {
+            List(PowerEvent.allCases, selection: $selection) { event in
+                HStack {
+                    Label(event.title, systemImage: event.symbol)
+                    Spacer()
+                    if !store.config[event: event].enabled {
+                        Text("Off").font(.caption).foregroundStyle(.secondary)
                     }
                 }
+                .tag(event)
             }
-            .formStyle(.grouped)
-            PaneFooter {
-                store.config.events = Config.defaultEvents
-                store.config.thresholds = .defaults
-            }
+            .listStyle(.sidebar)
+            .frame(width: 210)
+            EventEditor(event: selection ?? .pluggedIn)
         }
     }
 }
@@ -27,47 +27,51 @@ struct EventsPane: View {
 private struct EventEditor: View {
     let event: PowerEvent
     @EnvironmentObject private var store: ConfigStore
-    @Environment(\.appActions) private var actions
 
     var body: some View {
         let entry = $store.config[event: event]
-        Toggle("Enabled", isOn: entry.enabled)
-        TextField("Label", text: entry.label)
-        Picker("Animation", selection: entry.style) {
-            ForEach(Styles.all, id: \.id) { style in
-                Label(style.name, systemImage: style.symbol).tag(style.id)
-            }
-        }
-        Picker("Theme", selection: entry.theme) {
-            Text("Global (\(store.config.theme(nil).name))").tag(UUID?.none)
-            ForEach(store.config.themes) { theme in
-                Text(theme.name).tag(UUID?.some(theme.id))
-            }
-        }
-        LabeledContent("Sound") {
-            HStack {
-                Picker("Sound", selection: entry.sound) {
-                    Text("None").tag(String?.none)
-                    ForEach(store.config.sounds) { sound in
-                        Text(sound.name).tag(String?.some(sound.id))
+        VStack(spacing: 0) {
+            PreviewStage(style: nil, theme: nil, event: .constant(event), pickEvent: false)
+            Form {
+                Section {
+                    Toggle("Enabled", isOn: entry.enabled)
+                    TextField("Label", text: entry.label)
+                    Picker("Animation", selection: entry.style) {
+                        ForEach(Styles.all, id: \.id) { style in
+                            Label(style.name, systemImage: style.symbol).tag(style.id)
+                        }
+                    }
+                    Picker("Theme", selection: entry.theme) {
+                        Text("Global (\(store.config.theme(nil).name))").tag(UUID?.none)
+                        ForEach(store.config.themes) { theme in
+                            Text(theme.name).tag(UUID?.some(theme.id))
+                        }
+                    }
+                    LabeledContent("Sound") {
+                        HStack {
+                            Picker("Sound", selection: entry.sound) {
+                                Text("None").tag(String?.none)
+                                ForEach(store.config.sounds) { sound in
+                                    Text(sound.name).tag(String?.some(sound.id))
+                                }
+                            }
+                            .labelsHidden()
+                            Button("Import…", action: importSound)
+                        }
+                    }
+                    if event == .lowBattery {
+                        Stepper("Trigger at \(store.config.thresholds.low)%", value: $store.config.thresholds.low, in: 1...99)
+                    }
+                    if event == .chargeLimit {
+                        Stepper("Trigger at \(store.config.thresholds.limit)%", value: $store.config.thresholds.limit, in: 1...100)
                     }
                 }
-                .labelsHidden()
-                Button("Import…") { importSound() }
             }
-        }
-        if event == .lowBattery {
-            Stepper("Trigger at \(store.config.thresholds.low)%", value: $store.config.thresholds.low, in: 1...99)
-        }
-        if event == .chargeLimit {
-            Stepper("Trigger at \(store.config.thresholds.limit)%", value: $store.config.thresholds.limit, in: 1...100)
-        }
-        HStack {
-            Spacer()
-            Button {
-                actions.preview(event)
-            } label: {
-                Label("Preview", systemImage: "play.fill")
+            .formStyle(.grouped)
+            PaneFooter(resetTitle: "Reset \(event.title)") {
+                store.config[event: event] = .defaults(for: event)
+                if event == .lowBattery { store.config.thresholds.low = Thresholds.defaults.low }
+                if event == .chargeLimit { store.config.thresholds.limit = Thresholds.defaults.limit }
             }
         }
     }
