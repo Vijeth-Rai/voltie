@@ -26,7 +26,8 @@ struct EventDetector {
             lowArmed = true
         }
 
-        if limitArmed, snapshot.onAC, snapshot.level >= current.limit {
+        let pluggedInAtLimit = snapshot.onAC && !last.onAC && snapshot.level >= current.limit
+        if (limitArmed || pluggedInAtLimit), snapshot.onAC, snapshot.level >= current.limit {
             events.append(.chargeLimit)
             limitArmed = false
         } else if snapshot.level < current.limit {
