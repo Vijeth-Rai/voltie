@@ -5,7 +5,7 @@ struct NotchPop: OverlayStyle {
     let name = "Notch Pop"
     let symbol = "rectangle.topthird.inset.filled"
     let positions: [Position] = [.top, .center, .bottom]
-    let defaults = StyleConfig(duration: 2.4, speed: 1, intensity: 0.7, opacity: 1, size: 1, position: .top)
+    let defaults = StyleConfig(duration: 2.2, speed: 1, intensity: 0.7, opacity: 1, size: 1, position: .top)
 
     func focus(_ settings: StyleConfig, in geometry: ScreenGeometry) -> CGRect? {
         let scale = CGFloat(settings.size)

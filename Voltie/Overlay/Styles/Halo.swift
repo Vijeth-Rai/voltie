@@ -5,7 +5,7 @@ struct Halo: OverlayStyle {
     let name = "Halo"
     let symbol = "viewfinder"
     let positions: [Position] = [.bottom, .center, .top]
-    let defaults = StyleConfig(duration: 2.2, speed: 1, intensity: 0.7, opacity: 1, size: 1, position: .bottom)
+    let defaults = StyleConfig(duration: 2, speed: 1, intensity: 0.7, opacity: 1, size: 1, position: .bottom)
 
     func render(in root: CALayer, context: StyleContext) {
         let scale = context.scale

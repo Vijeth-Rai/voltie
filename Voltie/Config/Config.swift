@@ -61,13 +61,13 @@ struct EventConfig: Codable, Hashable {
     static func defaults(for event: PowerEvent) -> EventConfig {
         switch event {
         case .pluggedIn:
-            EventConfig(enabled: true, label: "Charging", style: NotchPop.id, sound: "bloom", theme: nil)
+            EventConfig(enabled: true, label: "Charging", style: Halo.id, sound: "hum", theme: Theme.mint.id)
         case .unplugged:
-            EventConfig(enabled: true, label: "On Battery", style: NotchPop.id, sound: "drift", theme: nil)
+            EventConfig(enabled: true, label: "On Battery", style: Bolt.id, sound: "spark", theme: Theme.ocean.id)
         case .lowBattery:
-            EventConfig(enabled: true, label: "Low Battery", style: Halo.id, sound: "halt", theme: Theme.ember.id)
+            EventConfig(enabled: true, label: "Low Battery", style: Halo.id, sound: "drift", theme: Theme.ember.id)
         case .chargeLimit:
-            EventConfig(enabled: true, label: "Charge Limit", style: Orbit.id, sound: "crest", theme: Theme.mint.id)
+            EventConfig(enabled: true, label: "Charge Limit", style: Aurora.id, sound: "glass", theme: Theme.mint.id)
         }
     }
 }

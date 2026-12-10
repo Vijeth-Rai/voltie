@@ -31,10 +31,10 @@ Requires macOS 13 or later, on Apple silicon or Intel.
 
   | Event | Fires when | Default style | Default sound | Default theme |
   | --- | --- | --- | --- | --- |
-  | Plugged In | power source switches to AC | Notch Pop | bloom | active theme |
-  | Unplugged | power source switches to battery | Notch Pop | drift | active theme |
-  | Low Battery | on battery, level drops to the low threshold (default 20%) | Halo | halt | Ember |
-  | Charge Limit | on AC, level reaches the limit threshold (default 80%) | Orbit | crest | Mint |
+  | Plugged In | power source switches to AC | Halo | hum | Mint |
+  | Unplugged | power source switches to battery | Bolt | spark | Ocean |
+  | Low Battery | on battery, level drops to the low threshold (default 20%) | Halo | drift | Ember |
+  | Charge Limit | on AC, level reaches the limit threshold (default 80%) | Aurora | glass | Mint |
 
   Charge Limit is only a notification. Voltie does not stop charging. Low Battery and Charge Limit need an internal battery.
 - **Text**: show or hide the percentage and label, and set the font family, weight, size and color.

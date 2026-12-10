@@ -5,7 +5,7 @@ struct Sweep: OverlayStyle {
     let name = "Sweep"
     let symbol = "minus"
     let positions: [Position] = [.bottom, .top]
-    let defaults = StyleConfig(duration: 2, speed: 1, intensity: 0.65, opacity: 1, size: 1, position: .bottom)
+    let defaults = StyleConfig(duration: 1.8, speed: 1, intensity: 0.6, opacity: 1, size: 1, position: .bottom)
 
     func render(in root: CALayer, context: StyleContext) {
         let scale = context.scale
