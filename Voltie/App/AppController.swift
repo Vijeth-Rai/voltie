@@ -15,6 +15,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         monitor = PowerMonitor { [weak self] snapshot in
             self?.process(snapshot)
         }
+        LaunchAtLogin.enableOnFirstInstall()
         runLaunchPreview()
     }
 

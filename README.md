@@ -7,7 +7,7 @@ A native macOS menu bar app that plays a short charging animation when your Mac'
 1. Download **Voltie.dmg** from the [latest release](https://github.com/Vijeth-Rai/voltie/releases/latest).
 2. Open it and drag **Voltie** into **Applications**.
 3. Open Voltie. macOS blocks it the first time because it isn't notarized yet: go to **System Settings → Privacy & Security** and click **Open Anyway**.
-4. Look for the bolt icon in the menu bar. Use **Preview** to see the animations and **Settings…** to customize them. Turn on **Launch at Login** under **General** so it starts with your Mac.
+4. Look for the bolt icon in the menu bar. Use **Preview** to see the animations and **Settings…** to customize them. Voltie turns on **Launch at Login** the first time it runs from Applications, so it starts with your Mac. You can turn that off under **General**.
 
 Requires macOS 13 or later, on Apple silicon or Intel.
 
@@ -40,7 +40,7 @@ Requires macOS 13 or later, on Apple silicon or Intel.
 - **Text**: show or hide the percentage and label, and set the font family, weight, size and color.
 - **Displays**: show overlays on the main display, on all displays, or on the ones you select.
 - **Quiet mode**: skip animations and sounds while a full-screen app is in front, while screen sharing (macOS Screen Sharing or a Zoom share), or during a daily schedule.
-- **Launch at login** through `SMAppService`.
+- **Launch at login** through `SMAppService`, switched on automatically the first time the app runs from Applications.
 - **Live preview stage** in Settings: a miniature desktop on the Events, Animations, Themes and Text panes loops the real animation and re-renders instantly as you edit any slider, color or font. Zoom in on the animation or view the whole screen, switch which event is shown, or hit **Play on Screen** for a full-size run. Low Battery and Charge Limit previews use your thresholds; the others use the current battery level. Previews always play, even in quiet mode.
 - **Menu bar menu** to preview events, switch the animation for all events, switch the theme, mute sounds, and pick one of 5 menu bar icons.
 - **JSON import/export** of all settings.
